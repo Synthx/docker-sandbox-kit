@@ -1,0 +1,14 @@
+{
+  "name": "docker-sandbox-kit",
+  "version": "0.0.1",
+  "description": "Custom docker sandbox kit with pre-installed tools, skills & agents",
+  "license": "ISC",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "prettier": "^3.9.5"
+  }
+}
