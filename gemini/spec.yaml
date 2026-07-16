@@ -1,6 +1,6 @@
 schemaVersion: '1'
 kind: mixin
-name: gemini
+name: gemini-extended
 displayName: Gemini
 description: Docker sandbox custom kit for gemini including tools, skills & agents
 
@@ -13,9 +13,12 @@ commands:
     - command: 'curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh'
       description: Install rtk
       user: '1000'
-    - command: 'rtk init --global --gemini'
+    - command: 'rtk init -g --gemini --auto-patch'
       description: Initialize rtk
       user: '1000'
-    - command: 'curl -fsSL https://raw.githubusercontent.com/JuliusBrussee/caveman/main/install.sh | bash'
-      description: Install caveman
+    - command: 'gemini extensions install https://github.com/JuliusBrussee/caveman --consent'
+      description: Install caveman extension
+      user: '1000'
+    - command: 'gemini extensions install https://github.com/DietrichGebert/ponytail --consent'
+      description: Install ponytail extension
       user: '1000'
