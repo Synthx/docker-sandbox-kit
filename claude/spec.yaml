@@ -1,0 +1,28 @@
+schemaVersion: '1'
+kind: mixin
+name: claude-extended
+displayName: Claude
+description: Docker sandbox custom kit for claude including tools, skills & agents
+
+commands:
+  install:
+    - command: 'curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh'
+      description: Install rtk
+      user: '1000'
+    - command: 'rtk init -g --auto-patch'
+      description: Initialize rtk
+      user: '1000'
+    - command: 'curl -fsSL https://raw.githubusercontent.com/JuliusBrussee/caveman/main/install.sh | bash'
+      description: Install caveman extension
+      user: '1000'
+  startup:
+    - command:
+        - sh
+        - -c
+        - |
+          mkdir -p /home/agent/.claude
+          FILE=/home/agent/.claude/settings.json
+          [ -f "$FILE" ] || echo '{}' > "$FILE"
+          jq '.statusLine = {"type":"command","command":"bash /home/agent/.claude/statusline-command.sh","padding":0}' "$FILE" > "$FILE.tmp" && mv "$FILE.tmp" "$FILE"
+      description: Customize status line
+      user: '1000'
