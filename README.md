@@ -1,9 +1,8 @@
 # docker-sandbox-kit
 
-A collection of **Docker sandbox kits** ("mixins") that customize sandbox
-environments for AI CLI agents (Gemini, Claude, etc.). Each kit installs tools
-and mounts agent configuration — skills, agents, and settings — into the sandbox
-workspace.
+A **Docker sandbox kit** ("mixin") that customizes a sandbox environment for the
+Claude Code CLI. It installs tools and mounts agent configuration — skills,
+agents, and a status line — into the sandbox workspace.
 
 This repo is configuration/manifest data: there is no build step or application
 code.
@@ -16,52 +15,49 @@ risk from mistakes or prompt injection. Running them inside an **isolated
 container** contains that blast radius: the agent operates in a disposable
 sandbox with a scoped workspace instead of your host.
 
-These kits are built for [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/),
+This kit is built for [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/),
 so you'll need the sandbox CLI (`sbx`) installed first. See the
 [Docker Sandboxes docs](https://docs.docker.com/ai/sandboxes/) for setup.
 
-## Kit structure
-
-Each top-level directory is one kit and follows this convention:
+## Repo structure
 
 ```
-<kit-name>/
+.apm/                                # canonical skills & agents — edit here
+  agents/*.md                        #   agent definitions
+  skills/<name>/SKILL.md             #   skill definitions
+kit/                                 # the kit; any dir with a spec.yaml is one
   spec.yaml                          # the mixin manifest — metadata, env vars, install commands
   files/                             # files mounted into the sandbox (path mirrors the target)
     home/                            # → the sandbox home mount (/home/agent)
-      .<agent>/                      # agent config dir (.gemini/ or .claude/)
-        agents/*.md                  #   agent definitions
-        skills/<name>/SKILL.md       #   skill definitions
-        statusline-command.sh        #   optional status-line script
+      .claude/                       # agent config dir
+        agents/, skills/             #   mirrored from .apm/ — do not hand-edit
+        statusline-command.sh        #   status-line script, edited in place
 ```
+
+The mirrored copies under `kit/files/` are committed on purpose: `sbx` fetches
+the kit over a `git+` URL, so anything not in git is not in the sandbox.
 
 ## Usage
 
-Point the `sbx` CLI at a kit with `--kit`, using a `git+` URL and a `#dir=`
+Point the `sbx` CLI at the kit with `--kit`, using a `git+` URL and a `#dir=`
 fragment to select the kit directory within the repo:
 
 ```bash
-sbx run gemini --kit "git+https://github.com/Synthx/docker-sandbox-kit.git#dir=gemini"
-sbx run claude --kit "git+https://github.com/Synthx/docker-sandbox-kit.git#dir=claude"
+sbx run claude --kit "git+https://github.com/Synthx/docker-sandbox-kit.git#dir=kit"
 ```
 
-The mounted agents and skills then become available to the agent running inside
-the sandbox.
+The mounted agents and skills then become available to Claude Code running
+inside the sandbox.
 
-## Available kits
+## What the kit provides
 
-- **`gemini/`** (`gemini-extended`) — Kit for the Gemini CLI. Installs
-  [rtk](https://github.com/rtk-ai/rtk) and
-  [caveman](https://github.com/JuliusBrussee/caveman) (as a Gemini extension),
-  and mounts a commit-organizer agent plus `code-review`, `grill-me`, and
-  `to-spec` skills.
-- **`claude/`** (`claude-extended`) — Kit for the Claude Code CLI. Installs
-  [rtk](https://github.com/rtk-ai/rtk) and
-  [caveman](https://github.com/JuliusBrussee/caveman), mounts the same
-  commit-organizer agent and `code-review`, `grill-me`, and `to-spec` skills,
-  and adds a custom status line.
+`kit/` (manifest name `claude-extended`) installs
+[rtk](https://github.com/rtk-ai/rtk) and
+[apm](https://github.com/danielmeppiel/apm), adds a custom status line, and
+mounts a commit-organizer agent plus the `code-review`, `domain-modeling`,
+`grill-me`, `grill-me-with-docs`, `karpathy-guidelines`, and `to-spec` skills.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the kit and `spec.yaml` conventions
-and formatting commands.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the kit and `spec.yaml` conventions,
+how to change a skill or agent, and formatting commands.

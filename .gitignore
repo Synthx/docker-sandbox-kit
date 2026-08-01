@@ -22,5 +22,7 @@ Thumbs.db
 *.swp
 *.swo
 
-# AI file
-./.claude/
+# Local AI tooling config and `apm compile` output at the repo root.
+# Anchored with a leading slash so it never matches kit/files/home/.claude/,
+# whose contents are mounted into the sandbox and must stay tracked.
+/.claude/
