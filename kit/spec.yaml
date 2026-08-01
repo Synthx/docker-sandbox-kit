@@ -12,8 +12,11 @@ commands:
     - command: 'rtk init -g --auto-patch'
       description: Initialize rtk
       user: '1000'
-    - command: 'curl -sSL https://aka.ms/apm-unix | sh'
+    - command: 'curl -fsSL https://raw.githubusercontent.com/microsoft/apm/main/install.sh | sh'
       description: Install apm
+      user: '1000'
+    - command: 'apm install --target claude -g git@github.com:Synthx/docker-sandbox-kit.git'
+      description: Install global ai toolkits
       user: '1000'
   startup:
     - command:
